@@ -6,8 +6,9 @@ extends EnemyBehavior
 ## closes in when they walk away. It turns back the other way at random, and whenever the way round
 ## runs off the navmesh, such as at a roof's edge.
 ##
-## Once per life it dodges the carriers' big shuriken: when one flies at it, it dashes to the side
-## (`ninja_dodging.gd`), to whichever side keeps it on the navmesh.
+## Whenever the carriers' big shuriken flies at it, it tries to dodge by dashing to the side
+## (`ninja_dodging.gd`), to whichever side keeps it on the navmesh. Each shuriken is dodged at most
+## once so a slowed star can't loop the dodge; kunai and mid-throw windows still catch it.
 
 ## Distance it circles the target at, flat.
 @export var orbit_radius := 7.0
@@ -27,12 +28,16 @@ extends EnemyBehavior
 ## How far the dodge carries it sideways.
 @export var dodge_distance := 2.8
 
+## Set false to disable sidestep dodging (e.g. on the Shuriken Master, who swaps places instead).
+@export var can_dodge := true
+
 ## A goal this far from the navmesh is off it.
 const NAV_TOLERANCE := 1.0
 ## After turning back, it keeps the new way round at least this long, so it can't jitter at an edge.
 const MIN_FLIP_GAP_SEC := 0.8
 
-var has_dodged := false
+var dodge_count := 0
+var _dodged_shuriken_ids: Dictionary = {}
 var _orbit_sign := 1.0
 var _flip_left := 0.0
 var _since_flip := 0.0
@@ -139,7 +144,7 @@ func _flip() -> void:
 
 
 func _try_dodge() -> bool:
-	if has_dodged:
+	if not can_dodge:
 		return false
 	var threat := _incoming_shuriken()
 	if threat == null:
@@ -147,10 +152,18 @@ func _try_dodge() -> bool:
 	var direction := _dodge_direction(threat)
 	if direction.length_squared() < 0.0001:
 		return false
-	has_dodged = true
+	_remember_dodged(threat)
+	dodge_count += 1
 	_pending_dodge = direction
 	intent.requested_locomotion = &"dodging"
 	return true
+
+
+func _remember_dodged(shuriken: Shuriken) -> void:
+	for id: int in _dodged_shuriken_ids.keys():
+		if not is_instance_id_valid(id):
+			_dodged_shuriken_ids.erase(id)
+	_dodged_shuriken_ids[shuriken.get_instance_id()] = true
 
 
 ## The nearest big shuriken flying at the ninja, within warning distance, or null.
@@ -169,6 +182,8 @@ func _incoming_shuriken() -> Shuriken:
 ## How far the shuriken has to fly to reach the ninja, or INF if it isn't coming at it.
 func _approach_distance(shuriken: Shuriken) -> float:
 	if shuriken == null or not shuriken.is_flying():
+		return INF
+	if _dodged_shuriken_ids.has(shuriken.get_instance_id()):
 		return INF
 	var offset := enemy.global_position - shuriken.global_position
 	offset.y = 0.0

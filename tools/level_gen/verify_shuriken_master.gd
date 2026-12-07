@@ -68,8 +68,12 @@ func protect_players() -> void:
 
 
 func boss() -> EnemyLocal:
-	var list := world.get_node("Enemies/Building3/InstancedEnemies").get_children().filter(func(c): return c is EnemyLocal)
+	var list := world.get_node("Enemies/Building9/InstancedEnemies").get_children().filter(func(c): return c is EnemyLocal and c.behavior is ShurikenMasterBehavior)
 	return null if list.is_empty() else list[0]
+
+
+func guards() -> Array:
+	return world.get_node("Enemies/Building9/InstancedEnemies").get_children().filter(func(c): return c is EnemyLocal and not (c.behavior is ShurikenMasterBehavior))
 
 
 func master() -> ShurikenMasterBehavior:
@@ -84,9 +88,10 @@ func boss_hp() -> int:
 	return Health.from_target(boss()).current_hp
 
 
-func bridge2_down() -> bool:
-	for i in range(9, 17):
-		var shape := world.get_node("Level/Bridges/BridgePlatform%d/AnimatableBody3D/CollisionShape3D" % i) as CollisionShape3D
+func bridge8_down() -> bool:
+	var open_ev := world.get_node("Level/Events/OpenBridge8")
+	for p in open_ev.platforms:
+		var shape := (p as Node).get_node("AnimatableBody3D/CollisionShape3D") as CollisionShape3D
 		if not shape.disabled:
 			return false
 	return true
@@ -115,21 +120,23 @@ func walk_north_until(target_z: float, seconds: float) -> bool:
 func _run() -> void:
 	var ok: bool = await wait_until(func(): return state() == "playing", 45.0)
 	check("reaches Playing", ok, state())
-	# Jump to Building 2 cleared: Checkpoint3 has bridge 2 up and Buildings 1 and 2 beaten.
-	(world.get_node("CheckpointManager/Checkpoint3") as Node).call("_trigger_checkpoint")
+	# Jump to Building 8 cleared: Checkpoint9 has bridge 8 up and Buildings 1..8 beaten.
+	(world.get_node("CheckpointManager/Checkpoint9") as Node).call("_trigger_checkpoint")
 	world.restart_game()
 	await wait_until(func(): return state() == "playing", 20.0)
 	await wait(1.5)
 	protect_players()
 	check("the boss doesn't exist before his round", boss() == null)
 
-	# ---- The round: landing closes bridge 2 and spawns him. ----
-	check("real input: walk across bridge 2 onto Building 3", await walk_north_until(-66.5, 8.0))
-	var spawned: bool = await wait_until(func(): return boss() != null and boss().is_offensive and bridge2_down(), 9.0)
-	check("landing closes bridge 2 and spawns the Shuriken Master, awake", spawned)
+	# ---- The round: landing closes bridge 8 and spawns him. ----
+	check("real input: walk across bridge 8 onto Building 9", await walk_north_until(-257.5, 9.0))
+	var spawned: bool = await wait_until(func(): return boss() != null and boss().is_offensive and bridge8_down(), 9.0)
+	check("landing closes bridge 8 and spawns the Shuriken Master, awake", spawned)
 	if not spawned:
 		_finish()
 		return
+	for g in guards():
+		Health.apply_damage(g, 999, g.global_position)
 	check("he has 30 HP", Health.from_target(boss()).max_hp == 30 and boss_hp() == 30, "%d/%d" % [boss_hp(), Health.from_target(boss()).max_hp])
 	var bar := boss().get_node("EnemyHealthBar3D") as EnemyHealthBar3D
 	var bar_shown: bool = await wait_until(func(): return bar.visible, 3.0)
@@ -239,8 +246,8 @@ func _run() -> void:
 	Health.apply_damage(boss(), 999, boss().global_position)
 	var gone: bool = await wait_until(func(): return star_refs.all(func(s): return not is_instance_valid(s)), 3.0)
 	check("beaten, his stars go with him", gone)
-	var saved: bool = await wait_until(func(): return String(world.checkpoint_manager.current_checkpoint.name) == "Checkpoint4", 3.0)
-	check("beating him saves Checkpoint4 on Building 3", saved)
+	var saved: bool = await wait_until(func(): return String(world.checkpoint_manager.current_checkpoint.name) == "Checkpoint10", 3.0)
+	check("beating him saves Checkpoint10 on Building 9", saved)
 	_finish()
 
 

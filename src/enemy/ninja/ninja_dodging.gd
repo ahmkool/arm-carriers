@@ -1,5 +1,5 @@
 extends EnemyState
-## The ninja's one dodge: a quick dash sideways, with KayKit's Dodge_Left or Dodge_Right roll,
+## The ninja's sidestep dodge: a quick dash sideways, with KayKit's Dodge_Left or Dodge_Right roll,
 ## while it keeps facing the way it faced. The direction comes from `NinjaBehavior`.
 
 const DODGE_SEC := 0.4

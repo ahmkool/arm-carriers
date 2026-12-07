@@ -8,6 +8,9 @@ uniform vec3 road_color : source_color = vec3(0.035, 0.048, 0.088);
 uniform vec3 street_lamp_warm : source_color = vec3(0.95, 0.62, 0.26);
 uniform vec3 street_lamp_cool : source_color = vec3(0.32, 0.68, 0.98);
 uniform float block_size = 26.0;
+uniform vec2 fade_center = vec2(0.0, -24.0);
+uniform float fade_start = 85.0;
+uniform float fade_end = 230.0;
 
 varying vec3 v_pos;
 
@@ -54,7 +57,7 @@ void fragment() {
 	float court_dot = step(0.86, hash21(floor(p / 6.5))) * step(0.35, sub.x) * step(sub.x, 0.65) * step(0.35, sub.y) * step(sub.y, 0.65) * (1.0 - road);
 
 	// Distance falloff from play area so far horizon blends seamlessly into abyss sky.
-	float dist_fade = 1.0 - smoothstep(85.0, 230.0, length(p - vec2(0.0, -24.0)));
+	float dist_fade = 1.0 - smoothstep(fade_start, fade_end, length(p - fade_center));
 
 	vec3 col = mix(block_color, road_color, road);
 	col += lamp_tint * lamp * 0.52 * dist_fade;

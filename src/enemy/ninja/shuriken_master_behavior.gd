@@ -41,7 +41,7 @@ var _star_to_launch: BossShuriken
 func _ready() -> void:
 	super()
 	# Swapping places is his escape; the ninja's sidestep would only get in its way.
-	has_dodged = true
+	can_dodge = false
 	# The enemy's own @onready health isn't set yet: children are ready before their parent.
 	var health := enemy.get_node("Health") as Health
 	health.damaged.connect(_on_damaged)

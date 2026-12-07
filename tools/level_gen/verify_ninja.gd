@@ -2,8 +2,8 @@ extends Node
 ## Test driver for the ninja in world_local_night_rooftops.tscn: Building 1's ninjas are killed by script to raise
 ## bridge 1, the carriers are put on bridge 1 and walk onto Building 2 with real input, which spawns its four ninjas;
 ## they circle the
-## carriers at a distance without closing in, throw shurikens, and stay on the roof. A big shuriken flung straight at
-## a ninja is dodged once; the second one hits.
+## carriers at a distance without closing in, throw shurikens, and stay on the roof. Every big shuriken flung
+## straight at a ninja is dodged (not just the first), while scattered kunai still hit it.
 ## Run: tools/level_gen/godot.sh test tools/level_gen/verify_ninja.gd res://src/world/levels/world_local_night_rooftops.tscn <out_dir> 150
 
 var out_dir: String
@@ -198,7 +198,7 @@ func _run() -> void:
 	if not shot_taken:
 		await shot("02_circling.png")
 
-	# ---- Dodge: the first star flung at a ninja is dodged, the second hits. ----
+	# ---- Dodge: the ninja dodges every big shuriken flung at it, not just the first, while kunai still hit. ----
 	var ninja: EnemyLocal = ninjas()[0]
 	var behavior := ninja.behavior as NinjaBehavior
 	await wait_until(func(): return ninja.enemy_state_machine.is_in_state("running") or ninja.enemy_state_machine.is_in_state("idle"), 3.0)
@@ -206,26 +206,40 @@ func _run() -> void:
 	var start := ninja.global_position
 	var star := fling_at(ninja, 7.0)
 	var dodged: bool = await wait_until(func(): return ninja.enemy_state_machine.is_in_state("dodging"), 1.5)
-	check("a ninja dodges the first big shuriken", dodged and behavior.has_dodged)
+	check("a ninja dodges the first big shuriken", dodged and behavior.dodge_count == 1)
 	await wait(0.15)
 	await shot("03_dodge.png")
 	await wait_until(func(): return not is_instance_valid(star) or not star.is_flying(), 2.0)
 	check("the dodge keeps it unhurt", hp(ninja) == hp_before, "hp %d -> %d" % [hp_before, hp(ninja)])
 	var moved := Vector2(ninja.global_position.x - start.x, ninja.global_position.z - start.z).length()
 	check("the dodge carries it aside", moved > 1.5, "%.1f m" % moved)
-	await wait(0.6)
-	await wait_until(func(): return not ninja.enemy_state_machine.is_in_state("throwing"), 2.0)
-	var hp_second := hp(ninja)
-	var second := fling_at(ninja, 5.0)
-	var dodged_again: bool = await wait_until(func(): return ninja.enemy_state_machine.is_in_state("dodging"), 1.0)
-	check("it doesn't dodge a second time", not dodged_again)
-	var hit: bool = await wait_until(func(): return hp(ninja) < hp_second, 1.5)
-	check("the second shuriken hits it", hit, "hp %d -> %d" % [hp_second, hp(ninja)])
-	await wait(1.5)
-	if is_instance_valid(second):
-		second.queue_free()
 
-	# ---- The other ninja still dodges: it has its own one. ----
+	# Second big shuriken: it dodges again when not mid-throw.
+	var hp_second := hp(ninja)
+	var dodged_again := false
+	for attempt in 2:
+		await wait_until(func(): return ninja.enemy_state_machine.is_in_state("running") or ninja.enemy_state_machine.is_in_state("idle"), 3.0)
+		var second := fling_at(ninja, 7.0)
+		dodged_again = await wait_until(func(): return ninja.enemy_state_machine.is_in_state("dodging"), 1.5)
+		await wait_until(func(): return not is_instance_valid(second) or not second.is_flying(), 2.0)
+		if is_instance_valid(second):
+			second.queue_free()
+		if dodged_again:
+			break
+	check("it dodges a second big shuriken too", dodged_again and behavior.dodge_count >= 2, "dodges=%d" % behavior.dodge_count)
+	check("the second dodge also keeps it unhurt", hp(ninja) == hp_second, "hp %d -> %d" % [hp_second, hp(ninja)])
+
+	# Kunai scatter still hits it without triggering a dodge.
+	var hp_kunai := hp(ninja)
+	var kunai := Kunai.new()
+	world.add_child(kunai)
+	var from := ninja.global_position + Vector3(0.0, 1.0, 4.0)
+	var to := ninja.global_position + Vector3(0.0, 1.0, 0.0)
+	kunai.launch(from, to - from, Shuriken.KUNAI_SPEED, 9.0, Shuriken.KUNAI_DAMAGE)
+	var kunai_hit: bool = await wait_until(func(): return hp(ninja) < hp_kunai, 1.5)
+	check("a scattered kunai hits the ninja", kunai_hit, "hp %d -> %d" % [hp_kunai, hp(ninja)])
+
+	# ---- The other ninja still dodges independently. ----
 	var other: EnemyLocal = ninjas()[1]
 	var other_behavior := other.behavior as NinjaBehavior
 	var other_dodged := false
@@ -234,10 +248,10 @@ func _run() -> void:
 		await wait_until(func(): return not other.enemy_state_machine.is_in_state("throwing"), 2.0)
 		fling_at(other, 7.0)
 		other_dodged = await wait_until(func(): return other.enemy_state_machine.is_in_state("dodging"), 1.5)
-		if other_dodged or other_behavior.has_dodged or not other.is_alive():
+		if other_dodged or other_behavior.dodge_count > 0 or not other.is_alive():
 			break
 		await wait(1.0)
-	check("each ninja has its own dodge", other_dodged)
+	check("each ninja dodges independently", other_dodged)
 	await wait(1.0)
 	_finish()
 

@@ -1,45 +1,34 @@
-[gd_scene format=3 uid="uid://d2q1r5idwdndt"]
+[gd_scene load_steps=33 format=3 uid="uid://d2q1r5idwdndt"]
 
-[ext_resource type="Script" uid="uid://bj06i7pt2w2l7" path="res://src/world/world_local.gd" id="world"]
+[ext_resource type="Script" uid="uid://dm0qyuvkt2r20" path="res://src/world/elements/all_players_area_trigger.gd" id="all_players"]
+[ext_resource type="Script" uid="uid://byx44q8u7e5lt" path="res://src/world/elements/sky/floating_bob.gd" id="bob"]
+[ext_resource type="Texture2D" uid="uid://bdiwosbo5nv7d" path="res://assets/sprites/ui/icons/aviator_gunship_boss_icon.png" id="boss_icon"]
+[ext_resource type="Script" path="res://src/world/elements/space/breakable_deck.gd" id="breakable_deck"]
+[ext_resource type="Script" uid="uid://d2pnle1sbun8v" path="res://src/events/change_enemies_behavior.gd" id="change_behavior"]
+[ext_resource type="Script" uid="uid://c3uca7pxa3ofw" path="res://src/world/checkpoints/checkpoint.gd" id="checkpoint"]
+[ext_resource type="PackedScene" path="res://src/world/elements/sky/cloud_layers.tscn" id="clouds"]
+[ext_resource type="Script" uid="uid://bx3gk3t68de8s" path="res://src/world/checkpoints/checkpoint_manager.gd" id="cp_manager"]
+[ext_resource type="Script" uid="uid://dgghjmfpume34" path="res://src/world/fall_area.gd" id="fall"]
+[ext_resource type="Script" uid="uid://cpybi6smjnan5" path="res://src/events/level_finished_event.gd" id="finished"]
+[ext_resource type="PackedScene" path="res://src/weapon/fork_cannon.tscn" id="fork_cannon"]
+[ext_resource type="PackedScene" uid="uid://l3q0p7d7n4fk" path="res://src/game/states/game_state_machine.tscn" id="gsm"]
+[ext_resource type="PackedScene" uid="uid://76gc8nkv5jh3" path="res://src/enemy/enemy_aviator_gunship.tscn" id="gunship"]
+[ext_resource type="Script" path="res://src/enemy/boss/aviator_gunship/gunship_course.gd" id="gunship_course"]
+[ext_resource type="Script" uid="uid://css2lrdcxlitf" path="res://src/world/ui/show_message_at_launch.gd" id="launch_message"]
+[ext_resource type="AudioStream" uid="uid://etr5pc8rj0ge" path="res://assets/music/PerituneMaterial_Cyber_Noir.mp3" id="music"]
+[ext_resource type="Script" uid="uid://bk8xqm3nw2h4r" path="res://src/enemy/normal_enemy_group.gd" id="normal_group"]
+[ext_resource type="PackedScene" uid="uid://d2bo2n33sqvci" path="res://src/world/levels/players.tscn" id="players"]
 [ext_resource type="Script" uid="uid://dqtkaa0x7s0pv" path="res://src/world/camera_follow_rig.gd" id="rig"]
 [ext_resource type="Script" uid="uid://cqwm8n5kpivt1" path="res://src/world/camera_shake_pivot.gd" id="shake"]
-[ext_resource type="Texture2D" uid="uid://chj3qn7lpf02" path="res://assets/material/sky/panorama_image.png" id="sky"]
-[ext_resource type="PackedScene" uid="uid://ddmgied4vtriv" path="res://src/world/ui/ui.tscn" id="ui"]
-[ext_resource type="Theme" uid="uid://cqojbbcsl6jfh" path="res://assets/theme/ui_theme.tres" id="theme"]
-[ext_resource type="Script" uid="uid://css2lrdcxlitf" path="res://src/world/ui/show_message_at_launch.gd" id="launch_message"]
-[ext_resource type="PackedScene" uid="uid://l3q0p7d7n4fk" path="res://src/game/states/game_state_machine.tscn" id="gsm"]
-[ext_resource type="PackedScene" uid="uid://d2bo2n33sqvci" path="res://src/world/levels/players.tscn" id="players"]
-[ext_resource type="PackedScene" uid="uid://cif7328pvepge" path="res://src/enemy/enemy_local.tscn" id="enemy"]
-[ext_resource type="PackedScene" uid="uid://cj1jiphwktvpn" path="res://src/enemy/enemy_mage_no_behavior.tscn" id="mage"]
-[ext_resource type="Script" uid="uid://s3p4luca33c7" path="res://src/enemy/behavior/mage_behavior.gd" id="mage_behavior"]
-[ext_resource type="Script" uid="uid://bk8xqm3nw2h4r" path="res://src/enemy/normal_enemy_group.gd" id="normal_group"]
-[ext_resource type="Script" uid="uid://bvpjcgrdkl4we" path="res://src/enemy/survival_enemy_group.gd" id="survival_group"]
-[ext_resource type="Script" uid="uid://bx3gk3t68de8s" path="res://src/world/checkpoints/checkpoint_manager.gd" id="cp_manager"]
-[ext_resource type="Script" uid="uid://c3uca7pxa3ofw" path="res://src/world/checkpoints/checkpoint.gd" id="checkpoint"]
-[ext_resource type="Script" uid="uid://dgghjmfpume34" path="res://src/world/fall_area.gd" id="fall"]
-[ext_resource type="MeshLibrary" path="res://src/world/elements/space/space_tiles.tres" id="tiles"]
-[ext_resource type="PackedScene" uid="uid://c2hrlod45sfxd" path="res://src/world/elements/water.tscn" id="water"]
-[ext_resource type="PackedScene" path="res://src/world/elements/space/hard_light_bridge_platform.tscn" id="bridge"]
-[ext_resource type="Script" uid="uid://craclr3fqyunt" path="res://src/events/toggle_bridge_event.gd" id="toggle_bridge"]
-[ext_resource type="Script" uid="uid://d2pnle1sbun8v" path="res://src/events/change_enemies_behavior.gd" id="change_behavior"]
-[ext_resource type="Script" uid="uid://cpybi6smjnan5" path="res://src/events/level_finished_event.gd" id="finished"]
-[ext_resource type="Script" uid="uid://b330nc18vwhrr" path="res://src/events/camera_add_focal_point_event.gd" id="camera_focus"]
-[ext_resource type="Script" uid="uid://caypfr8giu78a" path="res://src/events/camera_clear_focal_points_event.gd" id="camera_clear"]
-[ext_resource type="Script" uid="uid://dm0qyuvkt2r20" path="res://src/world/elements/all_players_area_trigger.gd" id="all_players"]
-[ext_resource type="PackedScene" path="res://src/weapon/fork_cannon.tscn" id="fork_cannon"]
-[ext_resource type="AudioStream" uid="uid://etr5pc8rj0ge" path="res://assets/music/PerituneMaterial_Cyber_Noir.mp3" id="music"]
-[ext_resource type="PackedScene" path="res://src/world/elements/sky/cloud_layers.tscn" id="clouds"]
-[ext_resource type="Script" path="res://src/world/elements/sky/floating_bob.gd" id="bob"]
-[ext_resource type="PackedScene" path="res://src/enemy/enemy_aviator_gunship.tscn" id="gunship"]
 [ext_resource type="Script" uid="uid://cmsv7oeu5se3x" path="res://src/world/ui/show_boss_health_bar.gd" id="show_boss_bar"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/aviator_gunship_boss_icon.png" id="boss_icon"]
-[ext_resource type="Script" path="res://src/world/elements/space/breakable_deck.gd" id="breakable_deck"]
-[ext_resource type="Script" path="res://src/enemy/boss/aviator_gunship/gunship_course.gd" id="gunship_course"]
+[ext_resource type="Texture2D" uid="uid://chj3qn7lpf02" path="res://assets/material/sky/panorama_image.png" id="sky"]
+[ext_resource type="Theme" uid="uid://cqojbbcsl6jfh" path="res://assets/theme/ui_theme.tres" id="theme"]
+[ext_resource type="MeshLibrary" uid="uid://b6l2d4g4d7q73" path="res://src/world/elements/space/space_tiles.tres" id="tiles"]
+[ext_resource type="PackedScene" uid="uid://ddmgied4vtriv" path="res://src/world/ui/ui.tscn" id="ui"]
+[ext_resource type="Script" uid="uid://bj06i7pt2w2l7" path="res://src/world/world_local.gd" id="world"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_sky"]
 panorama = ExtResource("sky")
-
-
 
 [sub_resource type="Sky" id="Sky_level"]
 sky_material = SubResource("PanoramaSkyMaterial_sky")
@@ -54,20 +43,15 @@ glow_enabled = true
 glow_intensity = 0.45
 glow_hdr_threshold = 1.1
 
-[sub_resource type="Curve" id="Curve_survival"]
-_limits = [0.0, 3.0, 0.0, 1.0]
-_data = [Vector2(0, 3.0), 0.0, 0.0, 0, 0, Vector2(1, 3.0), 0.0, 0.0, 0, 0]
-point_count = 2
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_fall"]
 size = Vector3(2400, 1, 400)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_arena"]
-size = Vector3(21, 3, 15)
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_level"]
 vertices = PackedVector3Array(-5.9969997, -0.49, -26.740002, -8.497, -0.49, -26.740002, -8.497, -0.49, -12.490002, -5.7469997, -0.49, -12.240002, 11.503, -0.49, -12.490002, 11.503, -0.49, -26.740002, 8.753, -0.49, -26.740002, 8.503, -0.49, -12.240002, -5.7469997, -0.49, -9.490002, 8.503, -0.49, -9.490002, 8.503, -0.49, -29.490002, -5.7469997, -0.49, -29.490002)
 polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(5, 4, 6), PackedInt32Array(6, 4, 7), PackedInt32Array(7, 9, 3), PackedInt32Array(3, 9, 8), PackedInt32Array(10, 6, 11), PackedInt32Array(11, 6, 0), PackedInt32Array(0, 6, 7), PackedInt32Array(0, 7, 3)]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_arena"]
+size = Vector3(21, 3, 15)
 
 [node name="WorldLocal" type="Node3D"]
 script = ExtResource("world")
@@ -117,11 +101,11 @@ environment = SubResource("Environment_sky")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, -0.6213803, 0.78350914, 0, -0.78350914, -0.6213803, 0, 5.421253, -5.724377)
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 1.1
 shadow_enabled = true
 shadow_normal_bias = 5.0
 shadow_blur = 2.0
-light_color = Color(1, 0.98, 0.94, 1)
-light_energy = 1.1
 
 [node name="GameStateMachine" parent="." instance=ExtResource("gsm")]
 
@@ -137,14 +121,6 @@ script = ExtResource("normal_group")
 [node name="EnemyAviatorGunship" parent="Enemies/BossGroup/InstancedEnemies" instance=ExtResource("gunship")]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.4995, 0, -35.49)
 is_offensive = false
-
-[node name="AviatorGunshipBehavior" parent="Enemies/BossGroup/InstancedEnemies/EnemyAviatorGunship"]
-arena_center = Vector3(1.4995, 0, -19.4935)
-arena_half_extent = 10.4965
-standoff = 5.5
-
-[node name="Health" parent="Enemies/BossGroup/InstancedEnemies/EnemyAviatorGunship"]
-max_hp = 150
 
 [node name="CheckpointManager" type="Node" parent="." node_paths=PackedStringArray("current_checkpoint")]
 script = ExtResource("cp_manager")
@@ -209,6 +185,13 @@ metadata/_editor_floor_ = Vector3(0, -1, 0)
 
 [node name="Events" type="Node" parent="Level"]
 
+[node name="WakeBoss" type="Node" parent="Level/Events" node_paths=PackedStringArray("enemy_group")]
+script = ExtResource("change_behavior")
+enemy_group = NodePath("../../../Enemies/BossGroup")
+
+[node name="LevelSucceeded" type="Node" parent="Level/Events"]
+script = ExtResource("finished")
+
 [node name="BreakableDeck" type="Node" parent="Level" node_paths=PackedStringArray("floor_map", "hull_map")]
 script = ExtResource("breakable_deck")
 floor_map = NodePath("../NavigationRegion3D/GridMapFloor")
@@ -218,8 +201,6 @@ hull_map = NodePath("../StationHull")
 script = ExtResource("gunship_course")
 deck = NodePath("../BreakableDeck")
 phase_three_checkpoint = NodePath("../../CheckpointManager/PhaseThreeCheckpoint")
-arena_cells_min = Vector2i(-3, -10)
-arena_cells_max = Vector2i(3, -4)
 
 [node name="CloudLayers" parent="Level" instance=ExtResource("clouds")]
 
@@ -321,13 +302,6 @@ data = {
 }
 metadata/_editor_floor_ = Vector3(0, -1, 0)
 
-[node name="WakeBoss" type="Node" parent="Level/Events" node_paths=PackedStringArray("enemy_group")]
-script = ExtResource("change_behavior")
-enemy_group = NodePath("../../../Enemies/BossGroup")
-
-[node name="LevelSucceeded" type="Node" parent="Level/Events"]
-script = ExtResource("finished")
-
 [node name="Areas" type="Node" parent="Level"]
 
 [node name="AllPlayersAreaTrigger" type="Area3D" parent="Level/Areas"]
@@ -364,5 +338,5 @@ enemy_group = NodePath("../Enemies/BossGroup")
 boss_icon = ExtResource("boss_icon")
 boss_name = "The Aviator"
 
-[connection signal="all_players_inside" from="Level/Areas/AllPlayersAreaTrigger" to="Level/Events/WakeBoss" method="trigger"]
 [connection signal="enemies_defeated" from="Enemies/BossGroup" to="Level/Events/LevelSucceeded" method="trigger"]
+[connection signal="all_players_inside" from="Level/Areas/AllPlayersAreaTrigger" to="Level/Events/WakeBoss" method="trigger"]
